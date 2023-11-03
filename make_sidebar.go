@@ -11,10 +11,9 @@ import (
 	"golang.org/x/text/language"
 )
 
-// BUG Design notes should be unordered and User manual should be
-// ordered. How to specify page order?
-// BUG Also, I'd like User Manual to appear before Design Notes, which
-// it currently doesn't.
+// BUG I'd like User Manual to appear before Design Notes, which it
+// currently doesn't.
+
 // TODO wedge pre-commit to run this? Later.
 
 func main() {
@@ -58,16 +57,45 @@ func process_entry(root string, level int, e os.DirEntry) {
 		return
 	}
 	if e.IsDir() {
-		fmt.Printf("<details open='open'>\n")
+		str_open := ""
+		str_ordered := ""
+		ch_ordered := 'u'
+		if is_open(path) {
+			str_open = " open='open'"
+		}
+		if is_ordered(path) {
+			str_ordered = " type='1'"
+			ch_ordered = 'o'
+		}
+		fmt.Printf("<details%s>\n", str_open)
 		name := titlecase_from_dirname(path)
 		fmt.Printf("\t<summary>%s</summary>\n", name)
-		fmt.Printf("\t<ol type='1'>\n")
+		fmt.Printf("\t<%cl%s>\n", ch_ordered, str_ordered)
 		walk(root + "/" + path, level + 1)
-		fmt.Println("\t</ol>")
+		fmt.Printf("\t</%cl>\n", ch_ordered)
 		fmt.Println("</details>")
 	} else {
 		process_file(root, path)
 	}
+}
+
+func is_open(path string) bool {
+	// BUG Design Notes should be closed, User Manual should be open.
+	// Lame, but works for now.
+	if path == "design_notes" {
+		return false
+	}
+	return true
+}
+
+func is_ordered(path string) bool {
+	// BUG Design notes should be unordered and User manual should be
+	// ordered. How to specify this?
+	// Lame, but works for now.
+	if path == "design_notes" {
+		return false
+	}
+	return true
 }
 
 func process_file(root string, path string) {
