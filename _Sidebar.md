@@ -1,31 +1,17 @@
 <ol>
   <li>
     <details>
-      <summary>X</summary>
+      <summary>User Manual</summary>
       <ol>
-        <li>X.x</li>
-        <li>X.y</li>
-        <li>X.z</li>
+        <li>[[Home|user_manual/Home.md]]</li>
       </ol>
     </details>
   </li>
   <li>
     <details>
-      <summary>Y</summary>
+      <summary>Design</summary>
       <ol>
-        <li>Y.x</li>
-        <li>Y.y</li>
-        <li>Y.z</li>
-      </ol>
-    </details>
-  </li>
-  <li>
-    <details>
-      <summary>Z</summary>
-      <ol>
-        <li>Z.x</li>
-        <li>Z.y</li>
-        <li>Z.z</li>
+        <li>[[Home|design/Home.md]]</li>
       </ol>
     </details>
   </li>
