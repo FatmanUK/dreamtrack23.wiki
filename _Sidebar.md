@@ -1,7 +1,32 @@
-Custom sidebar --- hmm!
-
-<details>
-  <summary>Click to expand</summary>
-  whatever
-</details>
-
+<ol>
+  <li>
+    <details>
+      <summary>X</summary>
+      <ol>
+        <li>X.x</li>
+        <li>X.y</li>
+        <li>X.z</li>
+      </ol>
+    </details>
+  </li>
+  <li>
+    <details>
+      <summary>Y</summary>
+      <ol>
+        <li>Y.x</li>
+        <li>Y.y</li>
+        <li>Y.z</li>
+      </ol>
+    </details>
+  </li>
+  <li>
+    <details>
+      <summary>Z</summary>
+      <ol>
+        <li>Z.x</li>
+        <li>Z.y</li>
+        <li>Z.z</li>
+      </ol>
+    </details>
+  </li>
+</ol>
