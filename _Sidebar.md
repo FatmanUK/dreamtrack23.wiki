@@ -8,5 +8,7 @@
   <summary>Design Notes</summary>
   <ul>
     <li>[[Hostnames]]</li>
+    <li>[[Things I Need To Remember]]</li>
   </ul>
 </details>
+
