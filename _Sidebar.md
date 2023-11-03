@@ -1,9 +1,9 @@
-<details open='open'>
+<details>
 	<summary>Design Notes</summary>
-	<ol type='1'>
+	<ul>
 		<li>[[Hostnames]]</li>
 		<li>[[Things I Need To Remember]]</li>
-	</ol>
+	</ul>
 </details>
 <details open='open'>
 	<summary>User Manual</summary>
