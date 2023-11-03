@@ -1,18 +1,12 @@
-<ol>
-  <li>
-    <details>
-      <summary>User Manual</summary>
-      <ol>
-        <li>[[Home|user_manual/Home.md]]</li>
-      </ol>
-    </details>
-  </li>
-  <li>
-    <details>
-      <summary>Design</summary>
-      <ol>
-        <li>[[Home|design/Home.md]]</li>
-      </ol>
-    </details>
-  </li>
-</ol>
+<details open="open">
+  <summary>User Manual</summary>
+  <ol type="1">
+    <li>[[Manual]]</li>
+  </ol>
+</details>
+<details open="open">
+  <summary>Design Notes</summary>
+  <ul>
+    <li>[[Hostnames]]</li>
+  </ul>
+</details>
