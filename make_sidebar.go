@@ -166,7 +166,5 @@ func sanitise_file(root string, path string, _log *Log) {
 	_log.log(DEBUG, "Sanitising file for web.")
 	// In each md file, replace < with &lt; and > with &gt;.
 	// Replace --- with &mdash; and -- with &ndash;.
-	// In filenames, replace - with a space.
-	//fmt.Println(root + " " + path)
 }
 
