@@ -1,111 +1,148 @@
 package main
 
+// Write a _Sidebar.md file based on the contents of the directory.
+
 import (
 	"os"
-	"flag"
 	"fmt"
 	"strings"
 	"log"
 	"slices"
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
+	"github.com/docopt/docopt-go"
 )
 
-// BUG I'd like User Manual to appear before Design Notes, which it
-// currently doesn't.
+// Global vars for modification by build system
+var build_mode string
+var app_name = "dummy"
+var app_exename = "dummy.exe"
+var app_version = "dummy_ver"
 
-// TODO wedge pre-commit to run this? Later.
+const do_format_usage = `.
+
+Usage:
+  %s <root>
+  %s -h | --help
+  %s --version
+
+Options:
+  -h --help       Show this screen.
+  -v --version    Show version.
+`
 
 func main() {
-	flag.Parse()
-	root := flag.Arg(0)
-	// Write a _Sidebar.md file based on the contents of the
-	// current directory.
-	walk(root, 0)
-	fmt.Println()
+	loglevel := INFO
+	if build_mode == "Debug" {
+		loglevel = DEBUG
+	}
+	var _log = Log{loglevel, true, true}
+	do_usage := app_name + strings.ReplaceAll(
+		do_format_usage,
+		"%s",
+		app_exename)
+	do_version := fmt.Sprintf(`%s %s`, app_name, app_version)
+	// nil = get argv by default
+	args, _ := docopt.ParseArgs(do_usage, nil, do_version)
+	root, _ := args.String("<root>")
+	_log.log(DEBUG, "Walking root '" + root + "'.")
+	walk(root, 0, &_log)
+	fmt.Println() // End of line at end of file
+	_log.log(DEBUG, "Walk complete.")
 }
 
-func walk(root string, level int) {
+func walk(root string, level int, _log *Log) {
 	entries, err := os.ReadDir(root)
 	if err != nil {
 		log.Fatal(err)
 	}
+	_log.log(DEBUG, "ReadDir complete.")
 	for _, e := range entries {
-		process_entry(root, level, e)
+		process_entry(root, level, e, _log)
 	}
 }
 
-func process_entry(root string, level int, e os.DirEntry) {
+func process_entry(root string, level int, e os.DirEntry, _log *Log) {
 	// list ignorable dirs and ignorable files ending in .md
+	path := e.Name()
+	_log.log(DEBUG, "Processing entry " + path + ".")
 	ignore_list := [...]string{
 		"build-debug",
 		"build-release",
 		"variants",
 		"Home.md",
 	}
-	path := e.Name()
 	// skip if hidden
 	if path[0] == '.' {
+		_log.log(DEBUG, "That entry is hidden, skipping.")
 		return
 	}
 	// skip if prefixed _
 	if path[0] == '_' {
+		_log.log(DEBUG, "That entry is special, skipping.")
 		return
 	}
 	// skip if on ignore list
 	if slices.Contains(ignore_list[:], path) {
+		_log.log(DEBUG, "That entry is ignored, skipping.")
 		return
 	}
 	if e.IsDir() {
 		str_open := ""
 		str_ordered := ""
 		ch_ordered := 'u'
-		if is_open(path) {
+
+		fi, _ := e.Info()
+		_log.log(DEBUG, fi.Mode().String())
+
+		if is_open(e) {
 			str_open = " open='open'"
 		}
-		if is_ordered(path) {
+		if is_ordered(e) {
 			str_ordered = " type='1'"
 			ch_ordered = 'o'
 		}
+		_log.log(DEBUG, "Recursing into directory.")
 		fmt.Printf("<details%s>\n", str_open)
 		name := titlecase_from_dirname(path)
 		fmt.Printf("\t<summary>%s</summary>\n", name)
 		fmt.Printf("\t<%cl%s>\n", ch_ordered, str_ordered)
-		walk(root + "/" + path, level + 1)
+		walk(root + "/" + path, level + 1, _log)
 		fmt.Printf("\t</%cl>\n", ch_ordered)
 		fmt.Println("</details>")
 	} else {
-		process_file(root, path)
+		process_file(root, path, _log)
 	}
 }
 
-func is_open(path string) bool {
-	// BUG Design Notes should be closed, User Manual should be open.
-	// Lame, but works for now.
-	if path == "design_notes" {
-		return false
-	}
-	return true
-}
-
-func is_ordered(path string) bool {
-	// BUG Design notes should be unordered and User manual should be
-	// ordered. How to specify this?
-	// Lame, but works for now.
-	if path == "design_notes" {
-		return false
-	}
-	return true
-}
-
-func process_file(root string, path string) {
+func process_file(root string, path string, _log *Log) {
+	_log.log(DEBUG, "That entry is a file.")
 	// skip if not ending ".md"
 	if ! strings.HasSuffix(path, ".md") {
+		_log.log(DEBUG, "Skipping, it's not a MarkDown file.")
 		return
 	}
 	name := wikiname_from_filename(path)
 	fmt.Printf("\t\t<li>[[%s]]</li>\n", name)
-	sanitise_file(root, path)
+	sanitise_file(root, path, _log)
+}
+
+// This relates to directories, not MD files.
+func is_open(e os.DirEntry) bool {
+	// Use 'world' file permissions. I don't think there's much
+	// security risk in setting directories o-x. (o-x -> closed)
+	fi, _ := e.Info()
+	fims := fi.Mode().String()
+	return fims[9] == 'x'
+}
+
+// This relates to directories, not MD files.
+func is_ordered(e os.DirEntry) bool {
+	// Use 'world' file permissions. I don't think there's much
+	// security risk in setting directories g-x. (g-x -> ul)
+	fi, _ := e.Info()
+	fims := fi.Mode().String()
+	return fims[6] == 'x'
 }
 
 func titlecase_from_dirname(path string) string {
@@ -121,7 +158,12 @@ func wikiname_from_filename(path string) string {
 	return path[:len(path) - len(".md")]
 }
 
-func sanitise_file(root string, path string) {
+// BUG I'd like User Manual to appear before Design Notes, which it
+// currently doesn't. Make User Manual 'special' somehow? Needs to
+// appear first in the listing without changing the name.
+
+func sanitise_file(root string, path string, _log *Log) {
+	_log.log(DEBUG, "Sanitising file for web.")
 	// In each md file, replace < with &lt; and > with &gt;.
 	// Replace --- with &mdash; and -- with &ndash;.
 	// In filenames, replace - with a space.
