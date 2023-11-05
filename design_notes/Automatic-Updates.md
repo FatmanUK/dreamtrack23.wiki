@@ -1,26 +1,26 @@
-# Automatic Updates
-
 Can this be done in an Ansible playbook? Perhaps some Python site linting before kicking off the update?
 
 How to do this? The problem with Void is the project doesn't have enough resources to maintain its own packages. Hence we get buggy packages sometimes.
 
-## Known buggy packages
+# Known buggy packages
 
-### nvidia
+## nvidia
 
 The official nVidia driver is known to not correctly install its kernel modules. This causes most kernel updates to hang on boot. I don't know why and I don't have a fix for it except for don't install a graphical subsystem at all, after all this is for servers not gaming systems.
 
-### python3-pycparser
+## python3-pycparser
 
 I think I've seen this with multiple Python packages. First, the update warns several times:
 
-    failed to remove obsolete entry: ./x : no such file or directory
+    failed to remove obsolete entry: ./usr/lib/python3.11/site-packages/pycparser-2.21-py3.11.egg-info : no such file or directory
+    failed to remove obsolete entry: ./usr/lib/python3.11/site-packages/pycparser/ply : no such file or directory
+    failed to remove obsolete entry: ./usr/lib/python3.11/site-packages/pycparser : no such file or directory
 
 Confusingly, the path begins with a dot, which would imply pwd. This is only true if pwd is / !
 
 We can fix this one by:
 
-    sudo mkdir -p /usr/lib/python3.11/site-packages/pycparser-2.21-py3.11.egg-info /usr/lib/python3.11/site-packages/pycparser/ply /usr/lib/python3.11/site-packages/pycparser
+    sudo mkdir -p /usr/lib/python3.11/site-packages/pycparser-2.21-py3.11.egg-info /usr/lib/python3.11/site-packages/pycparser/ply
 
 That's not what causes the update to stop, though. After the warning comes errors:
 
@@ -32,5 +32,5 @@ This does crash the update. Again the path begins with a dot.
 
     sudo rm -r /usr/lib/python3.12/site-packages/pycparser/ply
 
-This can be automatically fixed if we can detect missing files and directories beforehand.
+I notice that the error contradicts the warning. Why? I don't know.
 
