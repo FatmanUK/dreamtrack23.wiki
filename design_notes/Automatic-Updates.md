@@ -24,7 +24,7 @@ We can fix this one by:
 
 That's not what causes the update to stop, though. After the warning comes errors:
 
-    [unpack] failed to extract file `./x/y': Directory not empty
+    [unpack] failed to extract file `./usr/lib/python3.12/site-packages/pycparser/ply': Directory not empty
     [unpack] failed to extract files: Directory not empty
     [unpack] failed to unpack files from archive: Directory not empty
 
