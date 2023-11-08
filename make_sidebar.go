@@ -46,23 +46,28 @@ func main() {
 	args, _ := docopt.ParseArgs(do_usage, nil, do_version)
 	root, _ := args.String("<root>")
 	_log.log(DEBUG, "Walking root '" + root + "'.")
-	walk(root, 0, &_log)
+	walk(root, 0, &_log, 0)
+	walk(root, 0, &_log, 1)
 	fmt.Println() // End of line at end of file
 	_log.log(DEBUG, "Walk complete.")
 }
 
-func walk(root string, level int, _log *Log) {
+func walk(root string, level int, _log *Log, pass int) {
 	entries, err := os.ReadDir(root)
 	if err != nil {
 		log.Fatal(err)
 	}
 	_log.log(DEBUG, "ReadDir complete.")
 	for _, e := range entries {
-		process_entry(root, level, e, _log)
+		process_entry(root, level, e, _log, pass)
 	}
 }
 
-func process_entry(root string, level int, e os.DirEntry, _log *Log) {
+func process_entry(root string,
+                   level int,
+                   e os.DirEntry,
+                   _log *Log,
+                   pass int) {
 	// list ignorable dirs and ignorable files ending in .md
 	path := e.Name()
 	_log.log(DEBUG, "Processing entry " + path + ".")
@@ -88,31 +93,43 @@ func process_entry(root string, level int, e os.DirEntry, _log *Log) {
 		return
 	}
 	if e.IsDir() {
-		str_open := ""
-		str_ordered := ""
-		ch_ordered := 'u'
-
-		fi, _ := e.Info()
-		_log.log(DEBUG, fi.Mode().String())
-
-		if is_open(e) {
-			str_open = " open='open'"
-		}
-		if is_ordered(e) {
-			str_ordered = " type='1'"
-			ch_ordered = 'o'
-		}
-		_log.log(DEBUG, "Recursing into directory.")
-		fmt.Printf("<details%s>\n", str_open)
-		name := titlecase_from_dirname(path)
-		fmt.Printf("\t<summary>%s</summary>\n", name)
-		fmt.Printf("\t<%cl%s>\n", ch_ordered, str_ordered)
-		walk(root + "/" + path, level + 1, _log)
-		fmt.Printf("\t</%cl>\n", ch_ordered)
-		fmt.Println("</details>")
+		process_dir(e, root, path, _log, level, pass)
 	} else {
 		process_file(root, path, _log)
 	}
+}
+
+func process_dir(e os.DirEntry,
+                 root string, path string,
+                 _log *Log, level int, pass int) {
+	// skip if not marked for this pass
+	if ! is_marked(e, pass) {
+		_log.log(DEBUG, "Not this pass, skipping.")
+		return
+	}
+
+	str_open := ""
+	str_ordered := ""
+	ch_ordered := 'u'
+
+	fi, _ := e.Info()
+	_log.log(DEBUG, fi.Mode().String())
+
+	if is_open(e) {
+		str_open = " open='open'"
+	}
+	if is_ordered(e) {
+		str_ordered = " type='1'"
+		ch_ordered = 'o'
+	}
+	_log.log(DEBUG, "Recursing into directory.")
+	fmt.Printf("<details%s>\n", str_open)
+	name := titlecase_from_dirname(path)
+	fmt.Printf("\t<summary>%s</summary>\n", name)
+	fmt.Printf("\t<%cl%s>\n", ch_ordered, str_ordered)
+	walk(root + "/" + path, level + 1, _log, pass)
+	fmt.Printf("\t</%cl>\n", ch_ordered)
+	fmt.Println("</details>")
 }
 
 func process_file(root string, path string, _log *Log) {
@@ -145,6 +162,17 @@ func is_ordered(e os.DirEntry) bool {
 	return fims[6] == 'x'
 }
 
+// This allows "pinning" a directory to the top by setting o+w.
+func is_marked(e os.DirEntry, pass int) bool {
+	// Marked for pass 0 if o+w.
+	// Marked for pass 1 if not.
+	fi, _ := e.Info()
+	fims := fi.Mode().String()
+	is_pass_0 := (fims[8] == 'w') && (pass == 0)
+	is_pass_1 := (fims[8] != 'w') && (pass == 1)
+	return is_pass_0 || is_pass_1
+}
+
 func titlecase_from_dirname(path string) string {
 	words := strings.Split(path, "_")
 	caser := cases.Title(language.English)
@@ -157,10 +185,6 @@ func wikiname_from_filename(path string) string {
 	// Return sans extension
 	return path[:len(path) - len(".md")]
 }
-
-// BUG I'd like User Manual to appear before Design Notes, which it
-// currently doesn't. Make User Manual 'special' somehow? Needs to
-// appear first in the listing without changing the name.
 
 func sanitise_file(root string, path string, _log *Log) {
 	_log.log(DEBUG, "Sanitising file for web.")
