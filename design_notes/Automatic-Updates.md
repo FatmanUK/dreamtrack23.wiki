@@ -8,7 +8,7 @@ How to do this? The problem with Void is the project doesn't have enough resourc
 
 The official nVidia driver is known to not correctly install its kernel modules. This causes most kernel updates to hang on boot. I don't know why and I don't have a fix for it except for don't install a graphical subsystem at all, after all this is for servers not gaming systems.
 
-## python3-pycparser
+## python3-pycparser, tzdata
 
 I think I've seen this with multiple Python packages. First, the update warns several times:
 
