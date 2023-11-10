@@ -8,7 +8,7 @@ How to do this? The problem with Void is the project doesn't have enough resourc
 
 The official nVidia driver is known to not correctly install its kernel modules. This causes most kernel updates to hang on boot. I don't know why and I don't have a fix for it except for don't install a graphical subsystem at all, after all this is for servers not gaming systems.
 
-## python3-pycparser, tzdata
+## python3-pycparser, tzdata, open-iscsi
 
 I think I've seen this with multiple Python packages. First, the update warns several times:
 
@@ -33,4 +33,14 @@ This does crash the update. Again the path begins with a dot.
     sudo rm -r /usr/lib/python3.12/site-packages/pycparser/ply
 
 I notice that the error contradicts the warning. Why? I don't know.
+
+ERROR: open-iscsi-2.1.9_3: failed to remove obsolete entry `./usr/lib/libopeniscsiusr.so': No such file or directory
+ERROR: open-iscsi-2.1.9_3: [unpack] failed to extract file `./etc/sv/iscsid/supervise': Directory not empty
+ERROR: open-iscsi-2.1.9_3: [unpack] failed to extract files: Directory not empty
+ERROR: open-iscsi-2.1.9_3: [unpack] failed to unpack files from archive: Directory not empty
+
+# TLS breaks
+
+To disable TLS verification when it breaks (renewed cert not in
+store?), use the SSL_NO_VERIFY_PEER=true env var.
 
