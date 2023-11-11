@@ -34,10 +34,62 @@ This does crash the update. Again the path begins with a dot.
 
 I notice that the error contradicts the warning. Why? I don't know.
 
-ERROR: open-iscsi-2.1.9_3: failed to remove obsolete entry `./usr/lib/libopeniscsiusr.so': No such file or directory
-ERROR: open-iscsi-2.1.9_3: [unpack] failed to extract file `./etc/sv/iscsid/supervise': Directory not empty
-ERROR: open-iscsi-2.1.9_3: [unpack] failed to extract files: Directory not empty
-ERROR: open-iscsi-2.1.9_3: [unpack] failed to unpack files from archive: Directory not empty
+    ERROR: open-iscsi-2.1.9_3: failed to remove obsolete entry `./usr/lib/libopeniscsiusr.so': No such file or directory
+    ERROR: open-iscsi-2.1.9_3: [unpack] failed to extract file `./etc/sv/iscsid/supervise': Directory not empty
+    ERROR: open-iscsi-2.1.9_3: [unpack] failed to extract files: Directory not empty
+    ERROR: open-iscsi-2.1.9_3: [unpack] failed to unpack files from archive: Directory not empty
+
+    [*] Collecting package files
+    python3-pytz-2023.3.post1_2: collecting files...
+    python3-pytz-2022.1_1: collecting files...
+    tzdata-2023c_1: collecting files...
+    tzdata-2022a_1: collecting files...
+    ERROR: tzdata-2023c_1: directory `./usr/share/zoneinfo/posix/Canada' can not be deleted.
+    Transaction failed! see above for errors.
+    [root@vlissides ~]# rm -r /usr/share/zoneinfo/posix/Canada
+    [root@vlissides ~]# xbps-install -Suy tzdata
+    ...
+    ERROR: tzdata-2023c_1: failed to remove obsolete entry `./usr/share/zoneinfo/posix/Canada': No such file or directory
+
+A warning. not an error.
+
+    [root@vlissides ~]# xbps-install -Suy tzdata
+    [*] Updating repository `https://repo-default.voidlinux.org/current/x86_64-repodata' ...
+    Package 'tzdata' is up to date.
+
+Complete update run:
+
+    [root@vlissides ~]# xbps-install -Suy xbps
+    ...
+    [root@vlissides ~]# xbps-install -Suy
+    ...
+    tzdata-2023c_1: collecting files...
+    tzdata-2022a_1: collecting files...
+    ERROR: tzdata-2023c_1: directory `./usr/share/zoneinfo/posix/Canada' can not be deleted.
+    Transaction failed! see above for errors.
+    ...
+    [root@vlissides ~]# rm -r /usr/share/zoneinfo/posix/Canada
+    [root@vlissides ~]# SSL_NO_VERIFY_PEER=true xbps-install -Suy
+    ...
+    open-iscsi-2.1.6_1: updating to 2.1.9_3 ...
+    open-iscsi-2.1.9_3: unpacking ...
+    open-iscsi-2.1.9_3: removed obsolete entry: ./usr/lib/libopeniscsiusr.so
+    ERROR: open-iscsi-2.1.9_3: [unpack] failed to extract file `./etc/sv/iscsid/supervise': Directory not empty
+    ERROR: open-iscsi-2.1.9_3: [unpack] failed to extract files: Directory not empty
+    ERROR: open-iscsi-2.1.9_3: [unpack] failed to unpack files from archive: Directory not empty
+    ...
+    [root@vlissides ~]# rm -r /etc/sv/iscsid/supervise
+    [root@vlissides ~]# SSL_NO_VERIFY_PEER=true xbps-install -Suy
+    ...
+    0 downloaded, 32 installed, 359 updated, 391 configured, 7 removed.
+
+After the update, check TLS certs are working.
+
+    [root@vlissides ~]# xbps-install -S
+    [root@vlissides ~]# SSL_NO_VERIFY_PEER=true xbps-install -f openssl
+    [root@vlissides ~]# SSL_NO_VERIFY_PEER=true xbps-install -ff ca-certificates
+    [root@vlissides ~]# xbps-install -S
+    [root@vlissides ~]# reboot
 
 # TLS breaks
 
@@ -65,7 +117,7 @@ Check time, make sure openssl is installed. libressl isn't acceptable, it must b
     SSL_NO_VERIFY_PEER=true xbps-install -f openssl
     SSL_NO_VERIFY_PEER=true xbps-install -ff ca-certificates
 
-This fixes it. Not sure why, maybe it's the "ff" to ca-certificates.
+This fixes it. Not sure why, maybe it's the "ff" to ca-certificates. One f is force reinstall, ff means force and overwrite all files.
 
 # Disk space
 
