@@ -1,15 +1,15 @@
 <details open='open'>
 	<summary>User Manual</summary>
-	<ul>
+	<ol type='1'>
 		<li>[[Manual]]</li>
-	</ul>
+	</ol>
 </details>
 <details>
 	<summary>Design Notes</summary>
-	<ol type='1'>
+	<ul>
 		<li>[[Automatic Updates]]</li>
 		<li>[[Hostnames]]</li>
 		<li>[[Things I Need To Remember]]</li>
-	</ol>
+	</ul>
 </details>
 
