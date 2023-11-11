@@ -15,3 +15,25 @@ Control host routing needed:
 
 Physical hosts: allow ipv4 forwarding.
 
+# /etc/pki/CA/cacert.pem missing
+
+Causes inability for virt-manager to contact prod hosts.
+
+Install gnutls-tools and generate the file.
+
+    $ sudo xbps-install gnutls-tools
+    $ certtool --generate-privkey > cakey.pem
+    $ cat > ca.info <<EOF
+    cn ACME Organization, Inc.
+    ca
+    cert_signing_key
+    EOF
+    $ certtool --generate-self-signed --load-privkey cakey.pem   --template ca.info --outfile cacert.pem
+    $ cp cacert.pem /etc/pki/CA/
+
+# QEMU connection string:
+
+qemu+ssh://myuser@10.7.6.211/session
+
+Passwordless login must be enabled on the account chosen.
+
