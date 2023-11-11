@@ -51,6 +51,7 @@ To disable TLS verification when it breaks (renewed cert not in
 store?), use the SSL_NO_VERIFY_PEER=true env var.
 
 Test with:
+
     # xbps-install -S
 
 What could be wrong?
@@ -65,4 +66,8 @@ Check time, make sure openssl is installed. libressl isn't acceptable, it must b
     SSL_NO_VERIFY_PEER=true xbps-install -ff ca-certificates
 
 This fixes it. Not sure why, maybe it's the "ff" to ca-certificates.
+
+# Disk space
+
+Before the update, confirm we have sufficient disk space. This should be doable with a xbps-install dry-run and a report to... email? Healthchecks?
 
