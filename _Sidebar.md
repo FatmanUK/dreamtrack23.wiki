@@ -9,6 +9,7 @@
 	<ul>
 		<li>[[Automatic Updates]]</li>
 		<li>[[Hostnames]]</li>
+		<li>[[Random Issues]]</li>
 		<li>[[Things I Need To Remember]]</li>
 	</ul>
 </details>
