@@ -41,6 +41,28 @@ ERROR: open-iscsi-2.1.9_3: [unpack] failed to unpack files from archive: Directo
 
 # TLS breaks
 
+    [root@helm ~]# xbps-install -S
+    [*] Updating repository `https://repo-fastly.voidlinux.org/curre
+    Certificate verification failed for /C=US/O=Internet Security Re
+    SSL_connect returned 1
+    ERROR: [reposync] failed to fetch file `https://repo-fastly.voiddata': Operation not permitted
+
 To disable TLS verification when it breaks (renewed cert not in
 store?), use the SSL_NO_VERIFY_PEER=true env var.
+
+Test with:
+    # xbps-install -S
+
+What could be wrong?
+
+    [root@helm ~]# update-ca-certificates --fresh
+
+This refreshes the store but doesn't fix the issue.
+
+Check time, make sure openssl is installed. libressl isn't acceptable, it must be openssl.
+
+    SSL_NO_VERIFY_PEER=true xbps-install -f openssl
+    SSL_NO_VERIFY_PEER=true xbps-install -ff ca-certificates
+
+This fixes it. Not sure why, maybe it's the "ff" to ca-certificates.
 
