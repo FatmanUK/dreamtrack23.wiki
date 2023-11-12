@@ -8,6 +8,7 @@
 	<summary>Design Notes</summary>
 	<ul>
 		<li>[[Automatic Updates]]</li>
+		<li>[[Coding Style]]</li>
 		<li>[[Hostnames]]</li>
 		<li>[[Networking]]</li>
 		<li>[[Random Issues]]</li>
